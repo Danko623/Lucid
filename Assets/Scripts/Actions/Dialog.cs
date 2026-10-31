@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Enums;
 using Interfaces;
 using NPC;
 using Quest;
@@ -148,7 +149,7 @@ namespace Actions
 
         private void DialogPackageReceiver(QuestManager questManager)
         {
-            QuestData deliveryQuest = _packageReceiver.DeliveryQuest;
+            QuestData deliveryQuest = _packageReceiver.RequiredQuest;
 
             if (!deliveryQuest || !questManager) return;
             
@@ -236,18 +237,6 @@ namespace Actions
             _currentDialogLine = 0;
             _activeDialogLines = null;
             if (UIManager.Instance) UIManager.Instance.HideDialog();
-        }
-        
-        private enum DialogType
-        {
-            Clue,
-            QuestStart,
-            Reminder,
-            ThankYou,
-            Repeat,
-            Unavailable,
-            Normal,
-            WrongRecipient
         }
     }
 }

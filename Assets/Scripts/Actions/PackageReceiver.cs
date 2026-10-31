@@ -1,13 +1,15 @@
 using Quest;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Actions
 {
     public class PackageReceiver : MonoBehaviour
     {
+        [FormerlySerializedAs("deliveryQuest")]
         [Header("Quest Settings")]
-        [SerializeField] private QuestData deliveryQuest;
-        public QuestData DeliveryQuest => deliveryQuest;
+        [SerializeField] private QuestData requiredQuest;
+        public QuestData RequiredQuest => requiredQuest;
         
         [Header("Required Equipment")]
         [SerializeField] private Equipment package;
@@ -15,7 +17,7 @@ namespace Actions
 
         public bool CompleteDelivery()
         {
-            if (!package || !deliveryQuest) return false;
+            if (!package || !requiredQuest) return false;
             
             if (!package.IsEquipped) return false;
             
@@ -23,9 +25,9 @@ namespace Actions
             
             if (!questManager) return false;
             
-            if (!questManager.IsQuestActive(deliveryQuest.questID)) return false;
+            if (!questManager.IsQuestActive(requiredQuest.questID)) return false;
             
-            bool questCompleted = questManager.CompleteQuest(deliveryQuest.questID);
+            bool questCompleted = questManager.CompleteQuest(requiredQuest.questID);
 
             if (questCompleted)
             {

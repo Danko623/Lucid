@@ -10,9 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b3fbe447a424afc86f90e571f36f934, type: 3}
-  m_Name: Policeman
+  m_Name: PostmanAsk
   m_EditorClassIdentifier: Assembly-CSharp::Quest.QuestData
-  questID: policeman
-  questName: Policajt
-  questDescription: "N\xE1jdi straten\xE9 \u010Derven\xE9 aut\xED\u010Dko."
-  state: 0
+  questID: postman_ask
+  questName: "Zisti adresu bal\xEDka"
+  questDescription: "Z\xE1jdi do mesta a pop\xFDtaj sa miestnych na adresu nezn\xE1meho pr\xEDjemcu."

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Enums;
 using UI;
@@ -8,6 +9,7 @@ namespace Quest
     public class QuestManager : MonoBehaviour
     {
         public static QuestManager Instance  { get; private set; }
+        public event Action<string> QuestClosed;
         
         [Header("Quest Settings")] [SerializeField]
         private List<QuestData> questSequence;
@@ -107,6 +109,8 @@ namespace Quest
         {
             if (!IsQuestCompleted(questID)) return false;
             if (!_closedQuestIDs.Add(questID)) return true;
+            
+            QuestClosed?.Invoke(questID);
 
             if (UIManager.Instance && _closedQuestIDs.Count >= questSequence.Count)
             {

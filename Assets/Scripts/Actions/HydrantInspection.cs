@@ -2,14 +2,15 @@ using Interfaces;
 using Quest;
 using UI;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Actions
 {
     public class HydrantInspection : MonoBehaviour, IInteractable
     {
         [Header("Quest Settings")]
-        [SerializeField] private QuestData inspectionQuest;
-        [SerializeField] private QuestData findKeyQuest;
+        [SerializeField] private QuestData requiredQuest;
+        [SerializeField] private QuestData nextQuest;
         
         [Header("Hydrant Settings")]
         [SerializeField] private bool isBroken;
@@ -23,24 +24,23 @@ namespace Actions
             QuestManager questManager = QuestManager.Instance;
             
             if (!questManager) return;
-            if (!inspectionQuest || !findKeyQuest) return;
             
-            if (!questManager.IsQuestActive(inspectionQuest.questID))
+            if (!questManager.IsQuestActive(requiredQuest.questID))
                 return;
             
             UIManager uiManager = UIManager.Instance;
 
             if (isBroken)
             {
-                bool completed = questManager.CompleteQuest(inspectionQuest.questID);
+                bool completed = questManager.CompleteQuest(requiredQuest.questID);
 
                 if (!completed) return;
                 
-                questManager.CloseQuest(inspectionQuest.questID);
+                questManager.CloseQuest(requiredQuest.questID);
                 
                 _hasBeenInspected = true;
                 
-                questManager.StartQuest(findKeyQuest.questID);
+                questManager.StartQuest(nextQuest.questID);
 
                 if (uiManager)
                 {

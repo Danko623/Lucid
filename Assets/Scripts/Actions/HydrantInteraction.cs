@@ -1,13 +1,15 @@
 using Interfaces;
 using Quest;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Actions
 {
     public class HydrantInteraction : MonoBehaviour, IInteractable
     {
+        [FormerlySerializedAs("giveQuest")]
         [Header("Quest Settings")]
-        [SerializeField] private QuestData questData;
+        [SerializeField] private QuestData requiredQuest;
         
         [Header("Required Equipment")]
         [SerializeField] private Equipment requiredEquipment;
@@ -18,7 +20,7 @@ namespace Actions
         {
             if (_isRepaired) return;
             
-            if (!questData) return;
+            if (!requiredQuest) return;
             
             if (!requiredEquipment) return;
             
@@ -26,11 +28,11 @@ namespace Actions
            
            if (!questManager) return;
 
-           if (!questManager.IsQuestActive(questData.questID)) return;
+           if (!questManager.IsQuestActive(requiredQuest.questID)) return;
            
            if (!requiredEquipment.IsEquipped) return;
            
-           bool questCompleted = questManager.CompleteQuest(questData.questID);
+           bool questCompleted = questManager.CompleteQuest(requiredQuest.questID);
            
            if (questCompleted)
            {
