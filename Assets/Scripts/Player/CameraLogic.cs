@@ -25,6 +25,12 @@ namespace Player
             
             return Quaternion.Euler(_xRotation, 0f, 0f);
         }
+        
+        //funkcia ktora resetuje y-os kamery na 0
+        public void ResetRotation()
+        {
+            _xRotation = 0f;
+        }
     }
 }
 

@@ -80,6 +80,14 @@ namespace Player
             _controller.Move((horizontalMove * _shiftSpeed )+ verticalMove);
         }
 
+        public void ResetControls()
+        {
+            _cameraLogic.ResetRotation();
+            _gravityLogic.ResetGravity();
+            
+            _cameraTransform.localRotation = Quaternion.identity;
+        }
+
         //makes the player able to push objects with some kind of force
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {

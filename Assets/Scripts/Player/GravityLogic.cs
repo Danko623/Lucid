@@ -31,5 +31,11 @@ namespace Player
         {
             _velocity.y = Mathf.Sqrt(jumpHeight * 2f * _gravity);
         }
+        
+        //funkcia ktora resetuje hodnotu hodnotu gravitacie
+        public void ResetGravity()
+        {
+            _velocity = Vector3.zero;
+        }
     }
 }
