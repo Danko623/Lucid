@@ -11,8 +11,8 @@ namespace Quest
         public static QuestManager Instance  { get; private set; }
         public event Action<string> QuestClosed;
         
-        [Header("Quest Settings")] [SerializeField]
-        private List<QuestData> questSequence;
+        [Header("Quest Manager Settings")] 
+        [SerializeField] private List<QuestData> questSequence;
 
         private int _currentQuestIndex = -1;
         private QuestState _currentQuestState = QuestState.NotStarted;

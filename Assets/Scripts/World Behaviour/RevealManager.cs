@@ -8,12 +8,12 @@ namespace World_Behaviour
 {
     public class RevealManager : MonoBehaviour
     {
-        [Header("Quest Settings")]
+        [Header("Reveal Manager Settings")]
         [SerializeField] private QuestData requiredQuest;
         [SerializeField] private PlayerControls playerControls;
         [SerializeField] private CameraReveal cameraReveal;
         
-        private void OnEnable()
+        private void Start()
         {
             if (QuestManager.Instance) QuestManager.Instance.QuestClosed += OnQuestClosed;
         }

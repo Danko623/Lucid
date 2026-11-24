@@ -1,12 +1,9 @@
 using Quest;
 using UnityEngine;
-using UnityEngine.Serialization;
-
 namespace Actions
 {
     public class PackageReceiver : MonoBehaviour
     {
-        [FormerlySerializedAs("deliveryQuest")]
         [Header("Quest Settings")]
         [SerializeField] private QuestData requiredQuest;
         public QuestData RequiredQuest => requiredQuest;

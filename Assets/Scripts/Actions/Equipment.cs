@@ -1,7 +1,7 @@
 using Interfaces;
 using Quest;
 using UnityEngine; 
- using UnityEngine.InputSystem;
+using UnityEngine.InputSystem;
  
  namespace Actions
 {
@@ -11,7 +11,9 @@ using UnityEngine;
         [SerializeField] private QuestData requiredQuest;
         [SerializeField] private QuestData nextQuest;
         
+        [Header("Equipment Settings")]
         [SerializeField] private GameObject parent;
+        
         private Rigidbody _rigidbody;
         private Collider _collider;
         private bool _isEquipped;

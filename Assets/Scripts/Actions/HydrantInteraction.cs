@@ -1,17 +1,15 @@
 using Interfaces;
 using Quest;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Actions
 {
     public class HydrantInteraction : MonoBehaviour, IInteractable
     {
-        [FormerlySerializedAs("giveQuest")]
         [Header("Quest Settings")]
         [SerializeField] private QuestData requiredQuest;
         
-        [Header("Required Equipment")]
+        [Header("Hydrant Interaction")]
         [SerializeField] private Equipment requiredEquipment;
 
         private bool _isRepaired;

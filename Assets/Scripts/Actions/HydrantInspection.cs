@@ -2,7 +2,6 @@ using Interfaces;
 using Quest;
 using UI;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Actions
 {

@@ -17,7 +17,7 @@ namespace World_Behaviour
         [SerializeField] private Transform day2Spawn;
         [SerializeField] private Transform day3Spawn;
 
-        private void OnEnable()
+        private void Start()
         {
             QuestManager.Instance.QuestClosed += TransitionToNextDay;
         }
