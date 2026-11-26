@@ -6,9 +6,14 @@ namespace Main_Menu
     public class MainMenuManager : MonoBehaviour
     {
         [Header("Main Menu Manager Settings")] 
-        [SerializeField] private GameObject startText;
+        [SerializeField] private GameObject startButton;
+        [SerializeField] private CanvasGroup startButtonGroup;
+        [SerializeField] private float buttonFadeDuration = 0.4f;
         [SerializeField] private UnityEngine.UI.Image fadePanel;
         [SerializeField] private float fadeDuration = 2f;
+        
+        [Header("Audio")]
+        [SerializeField] private AudioSource titleSwooshAudio;
         
         [Header("Clouds Settings")]
         [SerializeField] private RectTransform[] clouds;
@@ -20,12 +25,14 @@ namespace Main_Menu
         
         [Header("Game Title Settings")]
         [SerializeField] private RectTransform gameTitle;
-        [SerializeField] private float titleDuration = 2f;
+        [SerializeField] private float titleSpeed = 2f;
+        [SerializeField] private float titleDuration = 3f;
         
         private bool _hasStarted;
 
         private IEnumerator PlayIntro()
         {
+            StartCoroutine(StartButtonFade());
             yield return StartCoroutine(MoveClouds());
             yield return StartCoroutine(MoveGameTitle());
             yield return new WaitForSeconds(titleDuration);
@@ -71,16 +78,25 @@ namespace Main_Menu
             Vector2 targetPosition = new Vector2(startPosition.x, 0f);
 
             float elapsedTime = 0f;
-
-            while (elapsedTime < titleDuration)
+            bool swooshPlayed = false;
+            
+            while (elapsedTime < titleSpeed)
             {
                 elapsedTime += Time.deltaTime;
                 
-                float progress = elapsedTime / titleDuration;
+                float progress = elapsedTime / titleSpeed;
+                
                 progress = Mathf.SmoothStep(0f, 1f, progress);
                 
                 gameTitle.anchoredPosition = Vector2.Lerp(startPosition, targetPosition, progress);
                 
+                if (!swooshPlayed && progress >= 0.2f)
+                {
+                    if (titleSwooshAudio)
+                        titleSwooshAudio.Play();
+
+                    swooshPlayed = true;
+                }
                 yield return null;
             }
             
@@ -107,12 +123,30 @@ namespace Main_Menu
             panelColor.a = 1f;
             fadePanel.color = panelColor;
         }
-        
+
+        private IEnumerator StartButtonFade()
+        {
+            float elapsedTime = 0f;
+
+            startButtonGroup.interactable = false;
+
+            while (elapsedTime < buttonFadeDuration)
+            {
+                elapsedTime += Time.deltaTime;
+
+                float progress = elapsedTime / buttonFadeDuration;
+
+                startButtonGroup.alpha = Mathf.Lerp(1f, 0f, progress);
+
+                yield return null;
+            }
+
+            startButtonGroup.alpha = 0f;
+        }
         public void OnClickPlay()
         {
             if (_hasStarted) return;
             _hasStarted = true;
-            startText.SetActive(false);
             StartCoroutine(PlayIntro());
         }
     }
