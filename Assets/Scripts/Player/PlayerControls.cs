@@ -45,6 +45,8 @@ namespace Player
             //gets x and y-axis input
             Vector2 mouseInput = Mouse.current.delta.ReadValue();
             
+            if (!float.IsFinite(mouseInput.x) || !float.IsFinite(mouseInput.y)) mouseInput = Vector2.zero;
+            
             float mouseY = mouseInput.y;
             float mouseX = mouseInput.x;
             

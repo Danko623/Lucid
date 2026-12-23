@@ -1,3 +1,5 @@
+    using System;
+    using Player;
     using Quest;
     using TMPro;
     using UnityEngine;
@@ -12,10 +14,12 @@
             [SerializeField] private TMP_Text notificationText; 
             [SerializeField] private TMP_Text questText;
             [SerializeField] private TMP_Text dialogLineText;
+            [SerializeField] private TMP_Text interactionText;
             [SerializeField] private float textDuration = 3.5f;
             
             private float _notificationTimer;
             private bool _isShowingNotification;
+            
             private void Awake()
             {
                 if (Instance != null && Instance != this)
@@ -25,8 +29,20 @@
                 }
                 
                 Instance = this;
-                DontDestroyOnLoad(gameObject);
+                
+                if (interactionText) interactionText.gameObject.SetActive(false);
             }
+
+            private void OnEnable()
+            {
+                PlayerInteraction.OnHover += ShowInteractionText;
+            }
+
+            private void OnDisable()
+            {
+                PlayerInteraction.OnHover -= ShowInteractionText;
+            }
+
             private void Update()
             {
                 if (!_isShowingNotification) return;
@@ -36,6 +52,11 @@
                 {
                     HideNotification();
                 }
+            }
+
+            private void ShowInteractionText(bool isHover)
+            {
+                if (interactionText) interactionText.gameObject.SetActive(isHover);
             }
 
             public void ShowDialog(string text)
