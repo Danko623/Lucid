@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 340c164e4f86cfaf1a2e826fe8d378bc
+guid: 6f544f58265d317bcb6f1d693528f99a
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Fredoka
+  - Nunito
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
