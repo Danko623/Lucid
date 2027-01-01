@@ -12,4 +12,5 @@ EditorBuildSettings:
     path: Assets/Scenes/Game.unity
     guid: 6b2b2434f1fcfbab1b9e34dcc94f9a3b
   m_configObjects:
-    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.input.settings: {fileID: 11400000, guid: f98c46d0045ccdd91962f3b5d589808b, type: 2}
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 6ce55db0c80d4d3108e6f1b6678475bf, type: 3}

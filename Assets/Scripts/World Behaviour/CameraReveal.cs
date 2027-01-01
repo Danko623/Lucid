@@ -32,14 +32,12 @@ namespace World_Behaviour
         [SerializeField] private float blinkDuration = 0.7f;
         [SerializeField] private float lookDownDuration = 1.8f;
         [SerializeField] private float delayBetweenReveal = 2f;
-        [SerializeField] private GameObject revealWalls;
+        [SerializeField] private GameObject room;
         [SerializeField] private float lookDownPitch = 25f;
         [SerializeField] private AnimationCurve blinkCurve = new();
 
-        [Header("Blur Settings")]
-        [SerializeField] private float blurInDuration = 0.5f;
-        [SerializeField] private float blurStart;
-        [SerializeField] private float blurEnd = 10f;
+        [Header("Shadow Settings")]
+        [SerializeField] private float targetShadowDistance = 450f;
 
         // Camera
         private Vector3 _startPosition;
@@ -59,10 +57,24 @@ namespace World_Behaviour
         private DepthOfField _dof;
         private ChromaticAberration _chromatic;
         private Vignette _vignette;
+        private bool _startDofActive;
+        private bool _startChromaticActive;
+        private bool _startVignetteActive;
         private float _startDofStart;
         private float _startDofEnd;
         private float _startChromatic;
         private float _startVignette;
+
+        // Shadows (URP)
+        private UniversalRenderPipelineAsset _urpAsset;
+        private float _startShadowDistance;
+
+        private void Awake()
+        {
+            _urpAsset = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (_urpAsset)
+                _startShadowDistance = _urpAsset.shadowDistance;
+        }
 
         public void PlayRevealAnimation()
         {
@@ -89,19 +101,26 @@ namespace World_Behaviour
 
             if (globalVolume && globalVolume.profile)
             {
-                globalVolume.profile = Instantiate(globalVolume.profile);
+                VolumeProfile runtimeProfile = globalVolume.profile;
 
-                if (globalVolume.profile.TryGet(out _dof))
+                if (runtimeProfile.TryGet(out _dof))
                 {
-                    _startDofStart = _dof.active ? _dof.gaussianStart.value : 500f;
-                    _startDofEnd = _dof.active ? _dof.gaussianEnd.value : 1000f;
+                    _startDofActive = _dof.active;
+                    _startDofStart = _dof.gaussianStart.value;
+                    _startDofEnd = _dof.gaussianEnd.value;
                 }
 
-                if (globalVolume.profile.TryGet(out _chromatic) && _chromatic.active)
+                if (runtimeProfile.TryGet(out _chromatic))
+                {
+                    _startChromaticActive = _chromatic.active;
                     _startChromatic = _chromatic.intensity.value;
+                }
 
-                if (globalVolume.profile.TryGet(out _vignette) && _vignette.active)
+                if (runtimeProfile.TryGet(out _vignette))
+                {
+                    _startVignetteActive = _vignette.active;
                     _startVignette = _vignette.intensity.value;
+                }
             }
 
             if (cloudsManager) cloudsManager.PrepareReveal();
@@ -109,43 +128,41 @@ namespace World_Behaviour
 
         private IEnumerator MoveCamera()
         {
-            if (dayManager)
-                StartCoroutine(dayManager.Fade(blinkCurve, blinkDuration));
-
             Quaternion startLocalRot = playerCamera ? playerCamera.transform.localRotation : Quaternion.identity;
             Quaternion targetLocalRot = Quaternion.Euler(lookDownPitch, 0f, 0f);
-
+            
             float elapsed = 0f;
-            float totalDuration = Mathf.Max(lookDownDuration, blurInDuration);
-
-            while (elapsed < totalDuration)
+            while (elapsed < lookDownDuration)
             {
                 elapsed += Time.deltaTime;
                 
                 if (playerCamera)
                 {
-                    float lookProgress= Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / lookDownDuration));
+                    float lookProgress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / lookDownDuration));
                     playerCamera.transform.localRotation = Quaternion.Slerp(startLocalRot, targetLocalRot, lookProgress);
                 }
 
                 yield return null;
             }
-
+            
+            if (dayManager) StartCoroutine(dayManager.Fade(blinkCurve, blinkDuration));
+            
+            if (_urpAsset) _urpAsset.shadowDistance = targetShadowDistance;
+            
+            if (room) StartCoroutine(ActivateRoom());
+            
             if (playerCamera)
             {
                 playerCamera.transform.localRotation = targetLocalRot;
                 _startPosition = playerCamera.transform.position;
                 _startRotation = playerCamera.transform.rotation;
             }
-            
+
             yield return new WaitForSeconds(delayBetweenReveal);
-            
-            if (revealWalls) revealWalls.SetActive(true);
 
             bool hadFog = RenderSettings.fog;
             float startFogDensity = RenderSettings.fogDensity;
-            float startFogEnd = RenderSettings.fogEndDistance;
-            
+
             float elapsedTime = 0f;
             while (elapsedTime < duration)
             {
@@ -168,20 +185,20 @@ namespace World_Behaviour
                 if (fogWalls) fogWalls.transform.position = Vector3.Lerp(_fogStartPos, _fogEndPos, progress);
 
                 if (hadFog)
-                {
                     RenderSettings.fogDensity = Mathf.Lerp(startFogDensity, fogDensity, progress);
-                    RenderSettings.fogEndDistance = Mathf.Lerp(startFogEnd, 1000f, progress);
-                }
 
-                if (_chromatic) _chromatic.intensity.value = Mathf.Lerp(_startChromatic, 0f, progress);
-                if (_vignette) _vignette.intensity.value = Mathf.Lerp(_startVignette, 0f, progress);
+                if (_chromatic && _startChromaticActive)
+                    _chromatic.intensity.value = Mathf.Lerp(_startChromatic, 0f, progress);
 
-                if (_dof)
+                if (_vignette && _startVignetteActive)
+                    _vignette.intensity.value = Mathf.Lerp(_startVignette, 0f, progress);
+
+                if (_dof && _startDofActive)
                 {
-                    _dof.gaussianStart.value = Mathf.Lerp(blurStart, 500f, progress);
-                    _dof.gaussianEnd.value = Mathf.Lerp(blurEnd, 1000f, progress);
+                    _dof.gaussianStart.value = Mathf.Lerp(_startDofStart, 500f, progress);
+                    _dof.gaussianEnd.value = Mathf.Lerp(_startDofEnd, 1000f, progress);
                 }
-
+                
                 if (cloudsManager) cloudsManager.SetRevealProgress(progress);
 
                 yield return null;
@@ -198,17 +215,43 @@ namespace World_Behaviour
             }
 
             if (fogWalls) fogWalls.SetActive(false);
-
-            if (hadFog)
-            {
-                RenderSettings.fogDensity = fogDensity;
-                RenderSettings.fogEndDistance = 1000f;
-            }
+            if (hadFog) RenderSettings.fogDensity = fogDensity;
 
             if (_dof) _dof.active = false;
             if (_chromatic) _chromatic.active = false;
             if (_vignette) _vignette.active = false;
             if (cloudsManager) cloudsManager.FinishReveal();
+        }
+
+        private IEnumerator ActivateRoom()
+        {
+            yield return new WaitForSeconds(blinkDuration * 0.5f);
+            if (room) room.SetActive(true);
+        }
+        
+        private void OnDestroy()
+        {
+            if (_urpAsset)
+                _urpAsset.shadowDistance = _startShadowDistance;
+
+            if (_dof)
+            {
+                _dof.active = _startDofActive;
+                _dof.gaussianStart.value = _startDofStart;
+                _dof.gaussianEnd.value = _startDofEnd;
+            }
+
+            if (_chromatic)
+            {
+                _chromatic.active = _startChromaticActive;
+                _chromatic.intensity.value = _startChromatic;
+            }
+
+            if (_vignette)
+            {
+                _vignette.active = _startVignetteActive;
+                _vignette.intensity.value = _startVignette;
+            }
         }
     }
 }
